@@ -88,17 +88,25 @@ export function TradeDetailsPage() {
 
   const handleLinkExisting = async () => {
     if (!user?.id || !linkDocId) return;
-    await linkDocumentToTrade(user.id, linkDocId, trade.id);
-    setLinkDocId('');
-    showToast('Document linked to trade', 'success');
-    await refreshAll();
+    try {
+      await linkDocumentToTrade(user.id, linkDocId, trade.id);
+      setLinkDocId('');
+      showToast('Document linked to trade', 'success');
+      await refreshAll();
+    } catch (err) {
+      showToast('Link failed', 'error', err instanceof Error ? err.message : undefined);
+    }
   };
 
   const handleUnlinkDoc = async (docId: string) => {
     if (!user?.id) return;
-    await unlinkDocumentFromTrade(user.id, docId, trade.id);
-    showToast('Document unlinked', 'info', 'Original file remains preserved in Broker Statements.');
-    await refreshAll();
+    try {
+      await unlinkDocumentFromTrade(user.id, docId, trade.id);
+      showToast('Document unlinked', 'info', 'Original file remains preserved in Broker Statements.');
+      await refreshAll();
+    } catch (err) {
+      showToast('Unlink failed', 'error', err instanceof Error ? err.message : undefined);
+    }
   };
 
   return (

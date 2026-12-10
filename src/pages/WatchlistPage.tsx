@@ -126,12 +126,16 @@ export function WatchlistPage() {
   const handleCreateWatchlist = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user?.id || !newListName.trim()) return;
-    const wl = await createWatchlist(user.id, newListName.trim());
-    setActiveListId(wl.id);
-    setNewListName('');
-    setNewListOpen(false);
-    showToast('Watchlist created', 'success', wl.name);
-    await refreshAll();
+    try {
+      const wl = await createWatchlist(user.id, newListName.trim());
+      setActiveListId(wl.id);
+      setNewListName('');
+      setNewListOpen(false);
+      showToast('Watchlist created', 'success', wl.name);
+      await refreshAll();
+    } catch (err) {
+      showToast('Failed to create watchlist', 'error', err instanceof Error ? err.message : undefined);
+    }
   };
 
   const handleMoveToTrade = (item: WatchlistItem) => {

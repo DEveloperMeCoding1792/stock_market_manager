@@ -179,32 +179,36 @@ export function SettingsPage() {
   const handleSaveBroker = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user?.id) return;
-    await upsertBroker(
-      user.id,
-      {
-        name: bName.trim(),
-        code: bCode.trim().toUpperCase(),
-        brokerage_type: bType,
-        brokerage_value: Number(bVal || 0),
-        brokerage_max: bMax !== '' ? Number(bMax) : null,
-        stt_intraday_sell_pct: Number(bSttIntra || 0),
-        stt_delivery_pct: Number(bSttDel || 0),
-        exchange_txn_nse_pct: Number(bNse || 0),
-        exchange_txn_bse_pct: Number(bBse || 0),
-        sebi_charges_pct: Number(bSebi || 0),
-        gst_pct: Number(bGst || 18),
-        stamp_duty_delivery_pct: Number(bStampDel || 0),
-        stamp_duty_intraday_pct: Number(bStampIntra || 0),
-        dp_charge_per_sell: Number(bDp || 0),
-        charge_rates_effective_from: bEffDate || null,
-        notes: null,
-        is_default: bDefault,
-      },
-      editingBroker?.id,
-    );
-    setBrokerModal(false);
-    showToast('Broker profile saved', 'success');
-    await refreshAll();
+    try {
+      await upsertBroker(
+        user.id,
+        {
+          name: bName.trim(),
+          code: bCode.trim().toUpperCase(),
+          brokerage_type: bType,
+          brokerage_value: Number(bVal || 0),
+          brokerage_max: bMax !== '' ? Number(bMax) : null,
+          stt_intraday_sell_pct: Number(bSttIntra || 0),
+          stt_delivery_pct: Number(bSttDel || 0),
+          exchange_txn_nse_pct: Number(bNse || 0),
+          exchange_txn_bse_pct: Number(bBse || 0),
+          sebi_charges_pct: Number(bSebi || 0),
+          gst_pct: Number(bGst || 18),
+          stamp_duty_delivery_pct: Number(bStampDel || 0),
+          stamp_duty_intraday_pct: Number(bStampIntra || 0),
+          dp_charge_per_sell: Number(bDp || 0),
+          charge_rates_effective_from: bEffDate || null,
+          notes: null,
+          is_default: bDefault,
+        },
+        editingBroker?.id,
+      );
+      setBrokerModal(false);
+      showToast('Broker profile saved', 'success');
+      await refreshAll();
+    } catch (err) {
+      showToast('Save failed', 'error', err instanceof Error ? err.message : undefined);
+    }
   };
 
   const openStrategyForm = (s?: TradingStrategy) => {
@@ -229,20 +233,24 @@ export function SettingsPage() {
   const handleSaveStrategy = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user?.id) return;
-    await upsertStrategy(
-      user.id,
-      {
-        name: sName.trim(),
-        description: sDesc.trim() || null,
-        default_style: (sStyle || null) as TradingStyle | null,
-        target_rr: sRR !== '' ? Number(sRR) : null,
-        is_active: sActive,
-      },
-      editingStrat?.id,
-    );
-    setStratModal(false);
-    showToast('Strategy saved', 'success');
-    await refreshAll();
+    try {
+      await upsertStrategy(
+        user.id,
+        {
+          name: sName.trim(),
+          description: sDesc.trim() || null,
+          default_style: (sStyle || null) as TradingStyle | null,
+          target_rr: sRR !== '' ? Number(sRR) : null,
+          is_active: sActive,
+        },
+        editingStrat?.id,
+      );
+      setStratModal(false);
+      showToast('Strategy saved', 'success');
+      await refreshAll();
+    } catch (err) {
+      showToast('Save failed', 'error', err instanceof Error ? err.message : undefined);
+    }
   };
 
   const handleDownloadBackup = () => {
@@ -381,9 +389,13 @@ export function SettingsPage() {
                 className="btn btn-secondary btn-sm"
                 onClick={async () => {
                   if (!user?.id) return;
-                  await createDefaultZerodhaLikeBroker(user.id, 'Zerodha Equity', 'ZERODHA');
-                  showToast('Added Zerodha standard profile', 'success');
-                  await refreshAll();
+                  try {
+                    await createDefaultZerodhaLikeBroker(user.id, 'Zerodha Equity', 'ZERODHA');
+                    showToast('Added Zerodha standard profile', 'success');
+                    await refreshAll();
+                  } catch (err) {
+                    showToast('Failed to add broker', 'error', err instanceof Error ? err.message : undefined);
+                  }
                 }}
               >
                 + Add Standard Indian Discount Broker

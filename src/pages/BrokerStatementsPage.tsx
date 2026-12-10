@@ -70,15 +70,19 @@ export function BrokerStatementsPage() {
   const handleSaveMeta = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user?.id || !editingDoc) return;
-    await updateDocumentMetadata(user.id, editingDoc.id, {
-      title: editTitle.trim(),
-      category: editCat,
-      statement_date: editDate || null,
-      description: editDesc.trim() || null,
-    });
-    setEditingDoc(null);
-    showToast('Metadata updated', 'success');
-    await refreshAll();
+    try {
+      await updateDocumentMetadata(user.id, editingDoc.id, {
+        title: editTitle.trim(),
+        category: editCat,
+        statement_date: editDate || null,
+        description: editDesc.trim() || null,
+      });
+      setEditingDoc(null);
+      showToast('Metadata updated', 'success');
+      await refreshAll();
+    } catch (err) {
+      showToast('Update failed', 'error', err instanceof Error ? err.message : undefined);
+    }
   };
 
   return (
