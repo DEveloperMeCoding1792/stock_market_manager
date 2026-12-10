@@ -60,9 +60,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
-    await authSignOut();
     setUser(null);
     setSession(null);
+    await authSignOut();
   }, []);
 
   return (

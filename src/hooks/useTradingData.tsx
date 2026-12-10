@@ -35,6 +35,7 @@ import type {
 } from '../types/domain';
 import { useAuth } from './useAuth';
 import { useTheme } from './useTheme';
+import { getSupabaseClient } from '../lib/supabase';
 
 interface TradingDataContextValue {
   loading: boolean;
@@ -81,6 +82,11 @@ export function TradingDataProvider({ children }: { children: ReactNode }) {
 
   const refreshAll = useCallback(async () => {
     if (!user?.id) {
+      setLoading(false);
+      return;
+    }
+    const { data: sessionData } = await getSupabaseClient().auth.getSession();
+    if (!sessionData.session?.access_token) {
       setLoading(false);
       return;
     }
