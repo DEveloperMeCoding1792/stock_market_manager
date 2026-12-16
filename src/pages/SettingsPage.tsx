@@ -1,9 +1,10 @@
-import { Database, Download, Edit2, Plus, Trash2, Upload } from 'lucide-react';
+import { Database, Download, Edit2, Plus, Smartphone, Trash2, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { Modal } from '../components/ui/Modal';
 import { DEFAULT_INDIA_CHARGE_RATES, EXCHANGES, TRADING_STYLES } from '../constants/market';
 import { useAuth } from '../hooks/useAuth';
+import { usePwaInstall } from '../hooks/usePwaInstall';
 import { useTheme } from '../hooks/useTheme';
 import { useToast } from '../hooks/useToast';
 import { useTradingData } from '../hooks/useTradingData';
@@ -34,6 +35,7 @@ import type {
 export function SettingsPage() {
   const { user } = useAuth();
   const { theme, setTheme } = useTheme();
+  const { canInstall, isStandalone, promptInstall } = usePwaInstall();
   const { showToast } = useToast();
   const {
     profile,
@@ -317,62 +319,108 @@ export function SettingsPage() {
       </div>
 
       {tab === 'GENERAL' && (
-        <div className="card">
-          <div className="card-header"><h3>Owner Profile & Market Preferences</h3></div>
-          <div className="card-body">
-            <form onSubmit={(e) => void handleSaveGeneral(e)} className="form-grid">
-              <div className="field">
-                <label>Full Name</label>
-                <input type="text" className="input" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="card">
+            <div className="card-header"><h3>Owner Profile & Market Preferences</h3></div>
+            <div className="card-body">
+              <form onSubmit={(e) => void handleSaveGeneral(e)} className="form-grid">
+                <div className="field">
+                  <label>Full Name</label>
+                  <input type="text" className="input" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                </div>
+                <div className="field">
+                  <label>Owner Email (Auth)</label>
+                  <input type="email" className="input" disabled value={user?.email ?? ''} />
+                </div>
+                <div className="field">
+                  <label>Timezone</label>
+                  <input type="text" className="input" disabled value="Asia/Kolkata (IST UTC+5:30)" />
+                </div>
+                <div className="field">
+                  <label>Default Currency</label>
+                  <input type="text" className="input" disabled value="INR (₹ Indian Rupee · en-IN)" />
+                </div>
+                <div className="field">
+                  <label>Default Exchange</label>
+                  <select className="select" value={defaultExch} onChange={(e) => setDefaultExch(e.target.value as Exchange)}>
+                    {EXCHANGES.map((ex) => (
+                      <option key={ex.value} value={ex.value}>{ex.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label>Default Trading Style</label>
+                  <select className="select" value={defaultStyle} onChange={(e) => setDefaultStyle(e.target.value as TradingStyle)}>
+                    {TRADING_STYLES.map((st) => (
+                      <option key={st.value} value={st.value}>{st.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label>Financial Year Start Month</label>
+                  <select className="select" value={fyStartMonth} onChange={(e) => setFyStartMonth(e.target.value)}>
+                    <option value="4">April (Indian FY: Apr – Mar)</option>
+                    <option value="1">January (Calendar Year)</option>
+                  </select>
+                </div>
+                <div className="field">
+                  <label>Color Theme</label>
+                  <select className="select" value={theme} onChange={(e) => setTheme(e.target.value as 'dark' | 'light')}>
+                    <option value="dark">Dark Navy (Fintech)</option>
+                    <option value="light">Light Institutional</option>
+                  </select>
+                </div>
+                <div className="full-span" style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <button type="submit" className="btn btn-primary" disabled={savingGeneral}>
+                    {savingGeneral ? 'Saving...' : 'Save Preferences'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div className="card">
+            <div className="card-header">
+              <div>
+                <h3>Install as Mobile / Desktop App (₹0 PWA)</h3>
+                <div className="card-subtitle">
+                  Install EquityLedger directly onto your phone home screen without Play Store fees
+                </div>
               </div>
-              <div className="field">
-                <label>Owner Email (Auth)</label>
-                <input type="email" className="input" disabled value={user?.email ?? ''} />
-              </div>
-              <div className="field">
-                <label>Timezone</label>
-                <input type="text" className="input" disabled value="Asia/Kolkata (IST UTC+5:30)" />
-              </div>
-              <div className="field">
-                <label>Default Currency</label>
-                <input type="text" className="input" disabled value="INR (₹ Indian Rupee · en-IN)" />
-              </div>
-              <div className="field">
-                <label>Default Exchange</label>
-                <select className="select" value={defaultExch} onChange={(e) => setDefaultExch(e.target.value as Exchange)}>
-                  {EXCHANGES.map((ex) => (
-                    <option key={ex.value} value={ex.value}>{ex.label}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label>Default Trading Style</label>
-                <select className="select" value={defaultStyle} onChange={(e) => setDefaultStyle(e.target.value as TradingStyle)}>
-                  {TRADING_STYLES.map((st) => (
-                    <option key={st.value} value={st.value}>{st.label}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label>Financial Year Start Month</label>
-                <select className="select" value={fyStartMonth} onChange={(e) => setFyStartMonth(e.target.value)}>
-                  <option value="4">April (Indian FY: Apr – Mar)</option>
-                  <option value="1">January (Calendar Year)</option>
-                </select>
-              </div>
-              <div className="field">
-                <label>Color Theme</label>
-                <select className="select" value={theme} onChange={(e) => setTheme(e.target.value as 'dark' | 'light')}>
-                  <option value="dark">Dark Navy (Fintech)</option>
-                  <option value="light">Light Institutional</option>
-                </select>
-              </div>
-              <div className="full-span" style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <button type="submit" className="btn btn-primary" disabled={savingGeneral}>
-                  {savingGeneral ? 'Saving...' : 'Save Preferences'}
+              {canInstall && (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => void promptInstall()}
+                >
+                  <Smartphone size={14} /> Install App Now
                 </button>
-              </div>
-            </form>
+              )}
+            </div>
+            <div className="card-body" style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', display: 'grid', gap: 6 }}>
+              {isStandalone ? (
+                <div className="alert alert-success" style={{ marginBottom: 0 }}>
+                  Running in installed standalone app mode.
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <strong>Android (Chrome):</strong> Open this site in Chrome, tap the{' '}
+                    <strong>⋮ menu</strong> (top-right) and choose <strong>Add to Home screen</strong>{' '}
+                    or <strong>Install app</strong>.
+                  </div>
+                  <div>
+                    <strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> icon and
+                    choose <strong>Add to Home Screen</strong>.
+                  </div>
+                  <div>
+                    <strong>Windows / Mac (Chrome / Edge):</strong> Click the <strong>Install</strong>{' '}
+                    icon in the browser address bar or use the <strong>Install App</strong> button in
+                    the top bar.
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}

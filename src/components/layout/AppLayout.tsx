@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Settings,
   ShieldAlert,
+  Smartphone,
   Sun,
   X,
 } from 'lucide-react';
@@ -21,6 +22,7 @@ import { useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { SIDEBAR_NAV_ITEMS, type NavItem } from '../../constants/navigation';
 import { useAuth } from '../../hooks/useAuth';
+import { usePwaInstall } from '../../hooks/usePwaInstall';
 import { useTheme } from '../../hooks/useTheme';
 import { useTradingData } from '../../hooks/useTradingData';
 
@@ -56,6 +58,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { canInstall, promptInstall } = usePwaInstall();
   const { refreshAll, loading, profile } = useTradingData();
   const location = useLocation();
 
@@ -135,6 +138,17 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
           <div className="topbar-right">
             <span className="market-pill">INR · IST (UTC+5:30)</span>
+            {canInstall && (
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => void promptInstall()}
+                title="Install EquityLedger as an app"
+              >
+                <Smartphone size={14} />
+                <span>Install App</span>
+              </button>
+            )}
             <button
               type="button"
               className="btn-icon"
